@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Log Tebak Jurus</title>
+<style>
+body{margin:0 auto;max-width:480px;padding:16px;font-family:system-ui,sans-serif;background:#0f172a;color:#fff}
+input,button{width:100%;box-sizing:border-box;padding:14px;margin:6px 0;border:0;border-radius:12px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;border-bottom:1px solid #334155;text-align:left}
+</style>
+</head>
+<body>
+<h2>📋 Log Pemain</h2>
+<input id="p" type="password" placeholder="PIN pelatih">
+<button id="go">Lihat</button>
+<p id="info"></p>
+<table id="t"></table>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+$('go').onclick=async()=>{
+  $('info').textContent='Memuat...';$('t').innerHTML='';
+  try{
+    const r=await fetch('/api/log',{headers:{'x-pin':$('p').value}});
+    const d=await r.json();
+    if(!r.ok){$('info').textContent=d.error;return}
+    $('info').textContent=`${new Set(d.map(x=>x.n.toLowerCase())).size} nama, ${d.length} kali main`;
+    $('t').innerHTML='<tr><th>Waktu</th><th>Nama</th><th>Geup</th><th>Skor</th></tr>'+d.map(x=>
+      `<tr><td>${new Date(x.t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.n)}</td><td>${x.g}</td><td>${x.s}</td></tr>`).join('');
+  }catch(e){$('info').textContent='Gagal memuat log'}
+};
+</script>
+</body>
+</html>

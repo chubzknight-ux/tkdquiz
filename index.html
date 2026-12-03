@@ -33,12 +33,16 @@ const $=i=>document.getElementById(i);
 function home(){
   const top=load().map(r=>`<li>${esc(r.n)}: <b>${r.s}</b></li>`).join('');
   const sel=[10,9,8,7,6,5,4,3,2,1].map(g=>`<option value="${g}" ${g===geup?'selected':''}>Geup ${g} - ${B[g]}</option>`).join('');
-  app.innerHTML=`<h1>🥋 Tebak Jurus</h1><p>15 soal, 90 detik</p>
+  app.innerHTML=`<h1>🥋 Tebak Jurus</h1><p>15 soal, 90 detik<br><small>Nama & skor dicatat untuk pelatih</small></p>
   <input id="n" maxlength="15" placeholder="Nama kamu" value="${esc(name)}">
   <select id="g">${sel}</select><button id="go">MULAI</button>
-  <h3>Peringkat Geup ${geup} - ${B[geup]}</h3><ol>${top||'Belum ada skor'}</ol>`;
+  <h3>Peringkat Geup ${geup} - ${B[geup]}</h3><ol id="lb">${top||'Belum ada skor'}</ol>`;
   $('g').onchange=e=>{name=$('n').value;geup=+e.target.value;home()};
   $('go').onclick=start;
+  const g=geup,box=$('lb');
+  fetch('/api/log?top='+g).then(r=>r.ok?r.json():null).then(d=>{
+    if(d&&d.length&&g===geup)box.innerHTML=d.map(r=>`<li>${esc(r.n)}: <b>${r.s}</b></li>`).join('');
+  }).catch(()=>{});
 }
 
 // soal baru (belum pernah keluar) didahulukan, 9 dari geup ini + 6 ulangan geup bawah
@@ -92,6 +96,7 @@ function ask(){
 
 function end(){
   clearInterval(timer);
+  fetch('/api/log',{method:'POST',body:JSON.stringify({n:name,g:geup,s:score}),keepalive:true}).catch(()=>{});
   save([...load(),{n:name,s:score}].sort((a,b)=>b.s-a.s).slice(0,10));
   app.innerHTML=`<h1>Selesai!</h1><h2>${esc(name)}: ${score}</h2><button id="w">📤 Bagikan skor</button><button id="b">Main lagi</button>`;
   $('b').onclick=home;
