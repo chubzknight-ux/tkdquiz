@@ -33,3 +33,15 @@ export async function onRequestGet({ request, env }) {
   const r = await env.LOG.list({ prefix: 'log:', limit: 1000 });
   return json(r.keys.map(k => k.metadata));
 }
+
+// kosongkan peringkat bersama (?g=1..10 atau semua). Log pemain tidak ikut dihapus.
+export async function onRequestDelete({ request, env }) {
+  if (!env.LOG || !env.LOG_PIN) return json({ error: 'KV atau LOG_PIN belum dipasang' }, 500);
+  if (request.headers.get('x-pin') !== env.LOG_PIN) return json({ error: 'PIN salah' }, 401);
+  const q = new URL(request.url).searchParams.get('g');
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const list = q === 'all' ? all : all.filter(g => String(g) === q);
+  if (!list.length) return json({ error: 'geup tidak dikenal' }, 400);
+  await Promise.all(list.map(g => env.LOG.delete(`top:${g}`)));
+  return json({ ok: true });
+}
