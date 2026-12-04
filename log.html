@@ -18,6 +18,11 @@ td,th{padding:8px 4px;border-bottom:1px solid #334155;text-align:left}
 <input id="p" type="password" placeholder="PIN pelatih">
 <button id="go">Lihat</button>
 <p id="info"></p>
+<div style="border:1px solid #7f1d1d;border-radius:12px;padding:10px;margin-bottom:12px">
+<select id="rg" style="width:100%;padding:12px;border-radius:12px;font-size:16px"></select>
+<button id="reset" style="background:#ef4444;color:#fff"></button>
+<p id="rmsg" style="margin:4px 0;font-size:14px"></p>
+</div>
 <table id="t"></table>
 <script>
 const $=i=>document.getElementById(i);
@@ -31,6 +36,9 @@ function draw(){
   $('p').placeholder=T('PIN pelatih','Coach PIN');
   $('go').textContent=T('Lihat','View');
   $('info').textContent='';$('t').innerHTML='';
+  const chosen=$('rg').value||'all';
+  $('rg').innerHTML=`<option value="all">${T('Semua geup','All geup')}</option>`+[10,9,8,7,6,5,4,3,2,1].map(g=>`<option value="${g}">Geup ${g}</option>`).join('');
+  $('rg').value=chosen;$('reset').textContent=T('🗑 Kosongkan peringkat','🗑 Clear leaderboard');$('rmsg').textContent='';
   if(!data)return;
   $('info').textContent=`${new Set(data.map(x=>x.n.toLowerCase())).size} ${T('nama','names')}, ${data.length} ${T('kali main','rounds')}`;
   $('t').innerHTML=`<tr><th>${T('Waktu','Time')}</th><th>${T('Nama','Name')}</th><th>Geup</th><th>${T('Skor','Score')}</th></tr>`+data.map(x=>
@@ -46,6 +54,18 @@ $('go').onclick=async()=>{
     if(!r.ok){$('info').textContent=r.status===401?T('PIN salah','Wrong PIN'):T('Log belum bisa dibuka. Cek pengaturan Cloudflare.','Log unavailable. Check the Cloudflare settings.');return}
     data=await r.json();draw();
   }catch(e){$('info').textContent=T('Gagal memuat log','Failed to load log')}
+};
+$('reset').onclick=async()=>{
+  const g=$('rg').value,label=$('rg').selectedOptions[0].textContent,pin=$('p').value;
+  if(!pin){$('rmsg').textContent=T('Isi PIN dulu di atas.','Enter the PIN above first.');return}
+  if(!confirm(T(`Kosongkan peringkat: ${label}? Tidak bisa dibatalkan.`,`Clear leaderboard: ${label}? This cannot be undone.`)))return;
+  $('reset').disabled=true;$('rmsg').textContent=T('Menghapus...','Clearing...');
+  try{
+    const r=await fetch('/api/log?g='+g,{method:'DELETE',headers:{'x-pin':pin}});
+    $('rmsg').textContent=r.ok?T('✅ Peringkat dikosongkan. Bisa telat sekitar 1 menit.','✅ Leaderboard cleared. May take about a minute.')
+      :r.status===401?T('PIN salah','Wrong PIN'):T('Gagal menghapus.','Could not clear.');
+  }catch(e){$('rmsg').textContent=T('Gagal menghapus. Cek internet.','Could not clear. Check your internet.')}
+  $('reset').disabled=false;
 };
 draw();
 </script>
