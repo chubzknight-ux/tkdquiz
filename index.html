@@ -2,105 +2,247 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E1430">
 <title>Tebak Jurus</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;text-align:center}
-main{max-width:420px;margin:auto;padding:20px}
-button,input,select{width:100%;box-sizing:border-box;padding:16px;margin:6px 0;border:0;border-radius:12px;font-size:17px}
-button{background:#fff;color:#0f172a;font-weight:600}
-.ok{background:#22c55e}.no{background:#ef4444;color:#fff}
-.bar{display:flex;justify-content:space-between}
-h2{font-size:24px;min-height:72px}
-li{text-align:left;padding:4px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,sans-serif;background:#0E1430;color:#fff}
+main{max-width:460px;margin:auto;padding:16px 16px 32px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:#fff}
+h1{font-size:22px;margin:0}
+h2{font-size:23px;text-align:center;min-height:84px;margin:22px 0 14px;line-height:1.3}
+h3{font-size:16px;margin:22px 0 8px}
+.mu{color:#aab4e0;font-size:13px}
+input,button,select,.btn{display:block;width:100%;padding:15px;margin:8px 0;border:0;border-radius:14px;font:600 16px system-ui,sans-serif;background:#fff;color:#0E1430;text-align:center;text-decoration:none;cursor:pointer}
+.go{background:#F2B600}
+.ghost{background:#1c2756;color:#fff}
+.ok{background:#22c55e}
+.no{background:#ef4444;color:#fff}
+.lang{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}
+.lang button{width:auto;margin:0;padding:6px 12px;font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button{width:auto;margin:0;padding:9px 14px;font-size:14px}
+.bar{display:flex;justify-content:space-between;font-weight:700;margin-top:14px}
+.card{background:#182150;border-radius:14px;padding:4px 14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #2c3870;font-size:14px}
+.row:last-child{border:0}
 </style>
 </head>
 <body>
-<main id="app"></main>
+<main id="app"><p class="mu">…</p></main>
 <script>
-const D=[[10, "a", "Charyeot", "Sikap sempurna"], [10, "a", "Kyeongnye", "Hormat"], [10, "a", "Junbi", "Bersiap"], [10, "a", "Sijak", "Mulai"], [10, "a", "Geuman", "Selesai"], [10, "n", "Hana", "Satu"], [10, "n", "Dul", "Dua"], [10, "n", "Set", "Tiga"], [10, "n", "Net", "Empat"], [10, "n", "Daseot", "Lima"], [10, "u", "Dobok", "Seragam latihan"], [10, "u", "Ti", "Sabuk"], [10, "u", "Dojang", "Tempat latihan"], [10, "u", "Sabeomnim", "Pelatih"], [10, "k", "Ap Chagi", "Tendangan depan"], [10, "p", "Momtong Jireugi", "Pukulan ke tengah"], [9, "n", "Yeoseot", "Enam"], [9, "n", "Ilgop", "Tujuh"], [9, "n", "Yeodeol", "Delapan"], [9, "n", "Ahop", "Sembilan"], [9, "n", "Yeol", "Sepuluh"], [9, "t", "Arae Makki", "Tangkisan bawah"], [9, "s", "Ap Seogi", "Kuda-kuda jalan pendek"], [9, "s", "Ap Kubi", "Kuda-kuda depan panjang"], [9, "a", "Baro", "Kembali ke posisi awal"], [9, "a", "Swieo", "Istirahat"], [8, "t", "Momtong Makki", "Tangkisan tengah"], [8, "t", "Eolgul Makki", "Tangkisan atas"], [8, "k", "Dollyo Chagi", "Tendangan melingkar"], [8, "p", "Eolgul Jireugi", "Pukulan ke atas"], [8, "s", "Juchum Seogi", "Kuda-kuda duduk"], [8, "j", "Taegeuk Il Jang", "Keon (langit)"], [8, "u", "Kihap", "Teriakan semangat"], [7, "k", "Yeop Chagi", "Tendangan samping"], [7, "k", "Naeryeo Chagi", "Tendangan mencangkul"], [7, "p", "Sonnal Mok Chigi", "Sabetan pisau tangan ke leher"], [7, "j", "Taegeuk Ee Jang", "Tae (danau)"], [7, "a", "Dwiro Dora", "Balik badan"], [6, "t", "Sonnal Makki", "Tangkisan pisau tangan"], [6, "s", "Dwit Kubi", "Kuda-kuda belakang"], [6, "p", "Pyeonsonkkeut Jjireugi", "Tusukan ujung jari"], [6, "j", "Taegeuk Sam Jang", "Ri (api)"], [6, "a", "Kalyeo", "Pisah"], [5, "k", "Dwi Chagi", "Tendangan belakang"], [5, "p", "Jebipoom Mok Chigi", "Sabetan leher gaya burung walet"], [5, "j", "Taegeuk Sa Jang", "Jin (petir)"], [5, "a", "Kyesok", "Lanjutkan"], [5, "u", "Hogu", "Pelindung badan"], [4, "p", "Deung Jumeok Chigi", "Pukulan punggung kepalan"], [4, "p", "Palkup Chigi", "Serangan siku"], [4, "s", "Dwi Koa Seogi", "Kuda-kuda silang belakang"], [4, "j", "Taegeuk Oh Jang", "Seon (angin)"], [4, "a", "Shigan", "Hentikan waktu"], [3, "k", "Huryeo Chagi", "Tendangan mengait"], [3, "t", "Bakkat Makki", "Tangkisan ke arah luar"], [3, "j", "Taegeuk Yuk Jang", "Gam (air)"], [3, "a", "Gam-jeom", "Pengurangan poin"], [3, "a", "Chung", "Sudut biru"], [2, "s", "Beom Seogi", "Kuda-kuda harimau"], [2, "t", "Batangson Makki", "Tangkisan pangkal telapak"], [2, "k", "Dubal Dangseong Chagi", "Dua tendangan lompat beruntun"], [2, "j", "Taegeuk Chil Jang", "Gan (gunung)"], [2, "a", "Hong", "Sudut merah"], [1, "k", "Twio Chagi", "Tendangan lompat"], [1, "t", "Oe Santeul Makki", "Tangkisan setengah gunung"], [1, "p", "Dangkyo Teok Jireugi", "Pukulan dagu sambil menarik"], [1, "j", "Taegeuk Pal Jang", "Gon (bumi)"], [1, "u", "Kukkiwon", "Markas taekwondo dunia di Korea"]];
+/* ==JURUS-START== (diuji oleh tests/jurus.test.js) */
+// [geup, kelompok, istilah Korea, arti Indonesia, arti Inggris]
+const D=[[10, "a", "Charyeot", "Sikap sempurna", "Attention"],
+[10, "a", "Kyeongnye", "Hormat", "Bow"],
+[10, "a", "Junbi", "Bersiap", "Ready"],
+[10, "a", "Sijak", "Mulai", "Start"],
+[10, "a", "Geuman", "Selesai", "Finish"],
+[10, "n", "Hana", "Satu", "One"],
+[10, "n", "Dul", "Dua", "Two"],
+[10, "n", "Set", "Tiga", "Three"],
+[10, "n", "Net", "Empat", "Four"],
+[10, "n", "Daseot", "Lima", "Five"],
+[10, "u", "Dobok", "Seragam latihan", "Training uniform"],
+[10, "u", "Ti", "Sabuk", "Belt"],
+[10, "u", "Dojang", "Tempat latihan", "Training hall"],
+[10, "u", "Sabeomnim", "Pelatih", "Instructor"],
+[10, "k", "Ap Chagi", "Tendangan depan", "Front kick"],
+[10, "p", "Momtong Jireugi", "Pukulan ke tengah", "Middle punch"],
+[9, "n", "Yeoseot", "Enam", "Six"],
+[9, "n", "Ilgop", "Tujuh", "Seven"],
+[9, "n", "Yeodeol", "Delapan", "Eight"],
+[9, "n", "Ahop", "Sembilan", "Nine"],
+[9, "n", "Yeol", "Sepuluh", "Ten"],
+[9, "t", "Arae Makki", "Tangkisan bawah", "Low block"],
+[9, "s", "Ap Seogi", "Kuda-kuda jalan pendek", "Walking stance"],
+[9, "s", "Ap Kubi", "Kuda-kuda depan panjang", "Long front stance"],
+[9, "a", "Baro", "Kembali ke posisi awal", "Return to ready position"],
+[9, "a", "Swieo", "Istirahat", "At ease"],
+[8, "t", "Momtong Makki", "Tangkisan tengah", "Middle block"],
+[8, "t", "Eolgul Makki", "Tangkisan atas", "High block"],
+[8, "k", "Dollyo Chagi", "Tendangan melingkar", "Roundhouse kick"],
+[8, "p", "Eolgul Jireugi", "Pukulan ke atas", "High punch"],
+[8, "s", "Juchum Seogi", "Kuda-kuda duduk", "Sitting (horse) stance"],
+[8, "j", "Taegeuk Il Jang", "Keon (langit)", "Keon (heaven)"],
+[8, "u", "Kihap", "Teriakan semangat", "Spirit shout"],
+[7, "k", "Yeop Chagi", "Tendangan samping", "Side kick"],
+[7, "k", "Naeryeo Chagi", "Tendangan mencangkul", "Axe kick"],
+[7, "p", "Sonnal Mok Chigi", "Sabetan pisau tangan ke leher", "Knife hand strike to the neck"],
+[7, "j", "Taegeuk Ee Jang", "Tae (danau)", "Tae (lake)"],
+[7, "a", "Dwiro Dora", "Balik badan", "Turn around"],
+[6, "t", "Sonnal Makki", "Tangkisan pisau tangan", "Knife hand block"],
+[6, "s", "Dwit Kubi", "Kuda-kuda belakang", "Back stance"],
+[6, "p", "Pyeonsonkkeut Jjireugi", "Tusukan ujung jari", "Spear finger thrust"],
+[6, "j", "Taegeuk Sam Jang", "Ri (api)", "Ri (fire)"],
+[6, "a", "Kalyeo", "Pisah", "Break / separate"],
+[5, "k", "Dwi Chagi", "Tendangan belakang", "Back kick"],
+[5, "p", "Jebipoom Mok Chigi", "Sabetan leher gaya burung walet", "Swallow form knife hand neck strike"],
+[5, "j", "Taegeuk Sa Jang", "Jin (petir)", "Jin (thunder)"],
+[5, "a", "Kyesok", "Lanjutkan", "Continue"],
+[5, "u", "Hogu", "Pelindung badan", "Body protector"],
+[4, "p", "Deung Jumeok Chigi", "Pukulan punggung kepalan", "Back fist strike"],
+[4, "p", "Palkup Chigi", "Serangan siku", "Elbow strike"],
+[4, "s", "Dwi Koa Seogi", "Kuda-kuda silang belakang", "Back cross stance"],
+[4, "j", "Taegeuk Oh Jang", "Seon (angin)", "Seon (wind)"],
+[4, "a", "Shigan", "Hentikan waktu", "Time out"],
+[3, "k", "Huryeo Chagi", "Tendangan mengait", "Hook kick"],
+[3, "t", "Bakkat Makki", "Tangkisan ke arah luar", "Outward block"],
+[3, "j", "Taegeuk Yuk Jang", "Gam (air)", "Gam (water)"],
+[3, "a", "Gam-jeom", "Pengurangan poin", "Penalty point"],
+[3, "a", "Chung", "Sudut biru", "Blue corner"],
+[2, "s", "Beom Seogi", "Kuda-kuda harimau", "Tiger stance"],
+[2, "t", "Batangson Makki", "Tangkisan pangkal telapak", "Palm heel block"],
+[2, "k", "Dubal Dangseong Chagi", "Dua tendangan lompat beruntun", "Double jumping kick"],
+[2, "j", "Taegeuk Chil Jang", "Gan (gunung)", "Gan (mountain)"],
+[2, "a", "Hong", "Sudut merah", "Red corner"],
+[1, "k", "Twio Chagi", "Tendangan lompat", "Jumping kick"],
+[1, "t", "Oe Santeul Makki", "Tangkisan setengah gunung", "Single mountain block"],
+[1, "p", "Dangkyo Teok Jireugi", "Pukulan dagu sambil menarik", "Pulling chin punch"],
+[1, "j", "Taegeuk Pal Jang", "Gon (bumi)", "Gon (earth)"],
+[1, "u", "Kukkiwon", "Markas taekwondo dunia di Korea", "World Taekwondo headquarters in Korea"]];
 const B={10:'Putih',9:'Kuning',8:'Kuning Strip Hijau',7:'Hijau',6:'Hijau Strip Biru',5:'Biru',4:'Biru Strip Merah',3:'Merah',2:'Merah Strip Hitam 1',1:'Merah Strip Hitam 2'};
 const C={a:'Aba-aba / wasit',n:'Angka',u:'Umum',k:'Tendangan',p:'Serangan tangan',t:'Tangkisan',s:'Kuda-kuda',j:'Poomsae'};
-const app=document.getElementById('app');
-let name='',geup=10,score,time,timer,deck,no,seen={};
+let LANG='id';
+try{LANG=localStorage.getItem('dojang_lang')||new URLSearchParams(location.search).get('lang')||'id'}catch(e){}
+const T=(a,b)=>LANG==='en'?b:a;
+const CE={a:'Commands / referee',n:'Numbers',u:'General',k:'Kicks',p:'Hand strikes',t:'Blocks',s:'Stances',j:'Poomsae'};
+const BE={10:'White',9:'Yellow',8:'Yellow Green Stripe',7:'Green',6:'Green Blue Stripe',5:'Blue',4:'Blue Red Stripe',3:'Red',2:'Red Black Stripe 1',1:'Red Black Stripe 2'};
+const belt=g=>LANG==='en'?BE[g]:B[g];
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
-const key=()=>'tj'+geup;
-const load=()=>{try{return JSON.parse(localStorage.getItem(key()))||[]}catch(e){return[]}};
-const save=t=>{try{localStorage.setItem(key(),JSON.stringify(t))}catch(e){}};
-const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const $=i=>document.getElementById(i);
-
-function home(){
-  const top=load().map(r=>`<li>${esc(r.n)}: <b>${r.s}</b></li>`).join('');
-  const sel=[10,9,8,7,6,5,4,3,2,1].map(g=>`<option value="${g}" ${g===geup?'selected':''}>Geup ${g} - ${B[g]}</option>`).join('');
-  app.innerHTML=`<h1>🥋 Tebak Jurus</h1><p>15 soal, 90 detik</p>
-  <input id="n" maxlength="15" placeholder="Nama kamu" value="${esc(name)}">
-  <select id="g">${sel}</select><button id="go">MULAI</button>
-  <h3>Peringkat Geup ${geup} - ${B[geup]}</h3><ol>${top||'Belum ada skor'}</ol>`;
-  $('g').onchange=e=>{name=$('n').value;geup=+e.target.value;home()};
-  $('go').onclick=start;
-}
-
-// soal baru (belum pernah keluar) didahulukan, 9 dari geup ini + 6 ulangan geup bawah
-function pick(){
+// 15 soal: 9 dari geup yang dipilih + 6 ulangan geup bawah; yang belum pernah keluar didahulukan
+function pick(geup,seen){
   const fresh=a=>mix(a).sort((x,y)=>(seen[x[2]]||0)-(seen[y[2]]||0));
   const now=fresh(D.filter(d=>d[0]===geup)).slice(0,9);
   const rest=fresh(D.filter(d=>d[0]>=geup&&!now.includes(d))).slice(0,15-now.length);
   return mix([...now,...rest]);
 }
+function question(q,type){
+  const m=T(3,4),cat=q[1],ko=q[2],id=q[m],same=mix(D.filter(d=>d[1]===cat&&d!==q));
+  let text,right,wrong;
+  if(type===0){text=[T('Apa arti','What does it mean:'),`"${ko}"?`];right=id;wrong=same.map(d=>d[m])}
+  else if(type===1){text=[T('Istilah Korea untuk','Korean term for'),`"${id}"?`];right=ko;wrong=same.map(d=>d[2])}
+  else if(type===2){
+    const yes=Math.random()<.5;
+    text=[T('Benar atau salah?','True or false?'),`"${ko}" = ${yes?id:same[0][m]}`];
+    const tf=[T('Benar','True'),T('Salah','False')];right=tf[yes?0:1];wrong=[tf[yes?1:0]];
+  }else{const c=LANG==='en'?CE:C;text=[`"${ko}"`,T('termasuk kelompok?','belongs to which group?')];right=c[cat];wrong=mix(Object.values(c).filter(v=>v!==c[cat]))}
+  return {text,right,options:mix([right,...wrong.slice(0,3)])};
+}
+/* ==JURUS-END== */
 
-function start(){
-  name=$('n').value.trim()||'Murid';
-  score=0;time=90;no=0;deck=pick();
-  app.innerHTML='<div class="bar"><b id="t">⏱ 90</b><b id="c"></b><b id="s">⭐ 0</b></div><div id="q"></div>';
-  timer=setInterval(()=>{time--;$('t').textContent='⏱ '+time;if(time<=0)end()},1000);
-  ask();
+const app=document.getElementById('app');
+const qs=new URLSearchParams(location.search);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const $=i=>document.getElementById(i);
+const raw=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let NAME=raw('jurus_name'),geup=10,timer=null,seen={},redraw=null;
+const langBar=()=>`<div class="lang">${['id','en'].map(l=>`<button data-lang="${l}" class="${l===LANG?'go':'ghost'}">${l.toUpperCase()}</button>`).join('')}</div>`;
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-lang]');
+  if(!b||b.dataset.lang===LANG)return;
+  LANG=b.dataset.lang;keep('dojang_lang',LANG);document.documentElement.lang=LANG;
+  if(redraw)redraw();
+});
+const header=()=>langBar()+'<header><div><h1>🥋 Tebak Jurus</h1></div></header>';
+const rows=a=>a.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.n)}</span><b>${Number(r.s)}</b></div>`).join('')||`<div class="row mu">${T('Belum ada skor. Jadi yang pertama!','No scores yet. Be the first!')}</div>`;
+// peringkat di HP ini: dipakai bila peringkat bersama belum bisa diakses
+const local=g=>{try{const a=JSON.parse(raw('tj'+g)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+
+function home(){
+  clearInterval(timer);redraw=home;
+  const options=[10,9,8,7,6,5,4,3,2,1].map(g=>`<option value="${g}" ${g===geup?'selected':''}>Geup ${g} - ${belt(g)}</option>`).join('');
+  app.innerHTML=header()+`<p>${T('Jawab 15 soal dalam 90 detik.','Answer 15 questions in 90 seconds.')}</p>
+  <input id="n" maxlength="15" value="${esc(NAME)}" placeholder="${T('Nama panggilan','Nickname')}" aria-label="${T('Nama panggilan','Nickname')}">
+  <select id="g" aria-label="${T('Pilih geup','Choose geup')}">${options}</select><button class="go" id="go">${T('MULAI','START')}</button>
+  <h3>🏆 ${T('Peringkat','Leaderboard')} Geup ${geup} - ${belt(geup)}</h3><div class="card" id="top">${rows(local(geup))}</div>
+  <p class="mu" id="src">${T('Peringkat di HP ini.','Scores on this phone.')}</p>
+  <p class="mu">${T('Nama dan skor dicatat untuk pelatih dan bisa tampil di peringkat.','Your name and score are recorded for the coach and may appear on the leaderboard.')}</p>`;
+  $('n').oninput=e=>{NAME=e.target.value};
+  $('g').onchange=e=>{geup=+e.target.value;home()};
+  $('go').onclick=start;
+  loadTop();
+}
+async function loadTop(){
+  const g=geup,box=$('top'),src=$('src');
+  try{
+    const r=await fetch('/api/log?top='+g,{cache:'no-store'});
+    if(!r.ok)return;
+    const d=await r.json();
+    if(g!==geup||!Array.isArray(d))return;
+    box.innerHTML=rows(d);src.textContent=T('Peringkat bersama semua pemain.','Shared leaderboard for all players.');
+  }catch(e){}
 }
 
-function ask(){
-  if(time<=0)return;
-  if(no>=deck.length)return end();
-  const q=deck[no],[,cat,ko,id]=q;
-  seen[ko]=(seen[ko]||0)+1;
-  const same=mix(D.filter(d=>d[1]===cat&&d!==q));
-  const type=no%4;
-  let text,right,wrong;
-  if(type===0){text=`Apa arti<br>"${ko}"?`;right=id;wrong=same.map(d=>d[3])}
-  else if(type===1){text=`Istilah Korea untuk<br>"${id}"?`;right=ko;wrong=same.map(d=>d[2])}
-  else if(type===2){
-    const ok=Math.random()<.5;
-    text=`Benar atau salah?<br>"${ko}" = ${ok?id:same[0][3]}`;
-    right=ok?'Benar':'Salah';wrong=[ok?'Salah':'Benar'];
-  }else{text=`"${ko}"<br>termasuk kelompok?`;right=C[cat];wrong=mix(Object.values(C).filter(v=>v!==C[cat]))}
-  $('c').textContent=`${no+1}/${deck.length}`;
+function start(){
+  NAME=NAME.trim()||T('Murid','Student');keep('jurus_name',NAME);
+  redraw=null;
+  const game={deck:pick(geup,seen),no:0,score:0,end:Date.now()+90000};
+  app.innerHTML='<div class="bar"><span id="t">⏱ 90</span><span id="c"></span><span id="s">⭐ 0</span></div><div id="q"></div><button class="ghost" id="quit">'+T('✕ Berhenti (skor tidak dicatat)','✕ Quit (score not recorded)')+'</button>';
+  $('quit').onclick=()=>{game.over=true;home()};
+  timer=setInterval(()=>{
+    const left=Math.max(0,Math.ceil((game.end-Date.now())/1000));
+    $('t').textContent='⏱ '+left;
+    if(!left)finish(game);
+  },250);
+  ask(game);
+}
+function ask(game){
+  if(game.over)return;
+  if(game.no>=game.deck.length)return finish(game);
+  const item=game.deck[game.no],{text,right,options}=question(item,game.no%4);
+  seen[item[2]]=(seen[item[2]]||0)+1;
+  $('c').textContent=`${game.no+1}/${game.deck.length}`;
   const box=$('q');
-  box.innerHTML=`<h2>${text}</h2>`;
+  box.innerHTML=`<h2>${esc(text[0])}<br>${esc(text[1])}</h2>`;
   let done=false;
-  mix([right,...wrong.slice(0,3)]).forEach(o=>{
+  options.forEach(o=>{
     const b=document.createElement('button');
     b.textContent=o;
     b.onclick=()=>{
-      if(done)return;done=true;
-      if(o===right){b.className='ok';score+=10}
+      if(done||game.over)return;done=true;
+      if(o===right){b.className='ok';game.score+=10}
       else{b.className='no';[...box.querySelectorAll('button')].find(x=>x.textContent===right).className='ok'}
-      $('s').textContent='⭐ '+score;
-      setTimeout(()=>{if(box.isConnected){no++;ask()}},o===right?500:1500);
+      $('s').textContent='⭐ '+game.score;
+      setTimeout(()=>{game.no++;ask(game)},o===right?500:1500);
     };
     box.appendChild(b);
   });
 }
-
-function end(){
+function finish(game){
+  if(game.over)return;game.over=true;
   clearInterval(timer);
-  save([...load(),{n:name,s:score}].sort((a,b)=>b.s-a.s).slice(0,10));
-  app.innerHTML=`<h1>Selesai!</h1><h2>${esc(name)}: ${score}</h2><button id="w">📤 Bagikan skor</button><button id="b">Main lagi</button>`;
-  $('b').onclick=home;
-  $('w').onclick=()=>{
-    const t=`🥋 ${name} dapat ${score} poin di Tebak Jurus (Geup ${geup} - ${B[geup]}). Bisa ngalahin? ${location.protocol.startsWith('http')?location.href:''}`;
+  const rec={n:NAME,g:geup,s:game.score};
+  // simpan skor terbaik per nama di HP ini
+  const top=local(rec.g),old=top.find(r=>r.n.toLowerCase()===rec.n.toLowerCase());
+  if(!old)top.push({n:rec.n,s:rec.s});else if(rec.s>old.s)old.s=rec.s;
+  keep('tj'+rec.g,JSON.stringify(top.sort((a,b)=>b.s-a.s).slice(0,10)));
+  app.innerHTML=header()+`<h2>${esc(NAME)}<br>${game.score} ${T('poin','points')}</h2><p class="mu" id="stat"></p>
+  <button class="go" id="again">${T('Main lagi','Play again')}</button><button id="share">📤 ${T('Bagikan skor','Share score')}</button>`;
+  $('again').onclick=home;
+  $('share').onclick=()=>{
+    const t=T(`🥋 Aku dapat ${rec.s} poin di Tebak Jurus (Geup ${rec.g} - ${belt(rec.g)}). Bisa ngalahin?`,`🥋 I scored ${rec.s} points in Tebak Jurus (Geup ${rec.g} - ${belt(rec.g)}). Can you beat me?`)+' '+location.origin;
     if(navigator.share)navigator.share({text:t}).catch(()=>{});
     else window.open('https://wa.me/?text='+encodeURIComponent(t));
   };
+  save(rec,$('stat'));
 }
+async function save(rec,el){
+  el.textContent=T('Menyimpan skor…','Saving score…');
+  try{
+    const r=await fetch('/api/log',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(rec),keepalive:true});
+    if(!r.ok)throw new Error();
+    el.textContent=T('✅ Skor tersimpan','✅ Score saved');
+  }catch(e){
+    el.innerHTML=`⚠️ ${T('Skor hanya tersimpan di HP ini.','Score is saved on this phone only.')} <button class="ghost" id="retry">${T('Kirim ulang','Send again')}</button>`;
+    el.querySelector('button').onclick=()=>save(rec,el);
+  }
+}
+
+document.documentElement.lang=LANG;
 home();
 </script>
 </body>
