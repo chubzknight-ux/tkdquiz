@@ -13,7 +13,8 @@ td,th{padding:8px 4px;border-bottom:1px solid #334155;text-align:left}
 </style>
 </head>
 <body>
-<h2>📋 Log Pemain</h2>
+<div style="display:flex;gap:6px;justify-content:flex-end"><button data-lang="id" style="width:auto">ID</button><button data-lang="en" style="width:auto">EN</button></div>
+<h2 id="h">📋 Log Pemain</h2>
 <input id="p" type="password" placeholder="PIN pelatih">
 <button id="go">Lihat</button>
 <p id="info"></p>
@@ -21,17 +22,32 @@ td,th{padding:8px 4px;border-bottom:1px solid #334155;text-align:left}
 <script>
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let LANG='id',data=null;
+try{LANG=localStorage.getItem('dojang_lang')||'id'}catch(e){}
+const T=(a,b)=>LANG==='en'?b:a;
+function draw(){
+  document.documentElement.lang=LANG;
+  $('h').textContent=T('📋 Log Pemain','📋 Player Log');
+  $('p').placeholder=T('PIN pelatih','Coach PIN');
+  $('go').textContent=T('Lihat','View');
+  $('info').textContent='';$('t').innerHTML='';
+  if(!data)return;
+  $('info').textContent=`${new Set(data.map(x=>x.n.toLowerCase())).size} ${T('nama','names')}, ${data.length} ${T('kali main','rounds')}`;
+  $('t').innerHTML=`<tr><th>${T('Waktu','Time')}</th><th>${T('Nama','Name')}</th><th>Geup</th><th>${T('Skor','Score')}</th></tr>`+data.map(x=>
+    `<tr><td>${new Date(x.t).toLocaleString(T('id-ID','en-GB'),{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.n)}</td><td>${Number(x.g)}</td><td>${Number(x.s)}</td></tr>`).join('');
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
+  LANG=b.dataset.lang;try{localStorage.setItem('dojang_lang',LANG)}catch(e){}draw();
+});
 $('go').onclick=async()=>{
-  $('info').textContent='Memuat...';$('t').innerHTML='';
+  data=null;draw();$('info').textContent=T('Memuat...','Loading...');
   try{
     const r=await fetch('/api/log',{headers:{'x-pin':$('p').value}});
-    const d=await r.json();
-    if(!r.ok){$('info').textContent=d.error;return}
-    $('info').textContent=`${new Set(d.map(x=>x.n.toLowerCase())).size} nama, ${d.length} kali main`;
-    $('t').innerHTML='<tr><th>Waktu</th><th>Nama</th><th>Geup</th><th>Skor</th></tr>'+d.map(x=>
-      `<tr><td>${new Date(x.t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.n)}</td><td>${x.g}</td><td>${x.s}</td></tr>`).join('');
-  }catch(e){$('info').textContent='Gagal memuat log'}
+    if(!r.ok){$('info').textContent=r.status===401?T('PIN salah','Wrong PIN'):T('Log belum bisa dibuka. Cek pengaturan Cloudflare.','Log unavailable. Check the Cloudflare settings.');return}
+    data=await r.json();draw();
+  }catch(e){$('info').textContent=T('Gagal memuat log','Failed to load log')}
 };
+draw();
 </script>
 </body>
 </html>
